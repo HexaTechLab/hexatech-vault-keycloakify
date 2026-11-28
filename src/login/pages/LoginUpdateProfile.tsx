@@ -5,6 +5,7 @@ import AuthCardPage from '../components/AuthCardPage';
 import FormField from '../components/FormField';
 import KcMessage from '../components/KcMessage';
 import { CONSENT_ATTRIBUTES, consentGiven, consentValue, termsVersionLabel } from '../consent';
+import { TermsConsentLabel } from '../components/TermsConsentLabel';
 
 interface LoginUpdateProfileProps {
   kcContext: KcContext & { pageId: 'login-update-profile.ftl' };
@@ -106,17 +107,7 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
                   onChange={(e) => setTerms(e.target.checked)}
                 />
                 <span className="auth-check-box"><IcoCheck /></span>
-                <span>
-                  J'accepte les{' '}
-                  <a href={termsUrl} target="_blank" rel="noopener noreferrer" className="auth-link">
-                    Conditions générales
-                  </a>{' '}
-                  et la{' '}
-                  <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="auth-link">
-                    Politique de confidentialité
-                  </a>
-                  {termsVersion ? ` (version du ${termsVersion})` : ''}.
-                </span>
+                <TermsConsentLabel termsUrl={termsUrl} privacyUrl={privacyUrl} termsVersion={termsVersion} />
               </label>
               {fieldError('terms_accepted') && (
                 <KcMessage className="auth-field-error" html={fieldError('terms_accepted') as string} />
