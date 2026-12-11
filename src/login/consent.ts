@@ -34,11 +34,15 @@ export const CONSENT_ATTRIBUTES = ['age_confirmed', 'terms_accepted', 'marketing
 
 /**
  * Story 20.4 (reçu de la 20.1, recette du 2026-12-11) — à l'affichage de l'action « vérifier le
- * profil », Keycloak valide déjà le profil et renvoie « Veuillez renseigner ce champ. » pour chaque
- * consentement manquant, avant toute saisie. Le message d'une case n'est donc montré qu'après une
- * interaction (case décochée par la personne) et jamais quand la case est cochée. Le bouton
- * d'envoi reste inactif tant qu'un consentement requis manque : c'est lui qui bloque.
+ * profil », Keycloak valide déjà le profil et renvoie une erreur pour chaque consentement non
+ * donné, avant toute saisie : « Veuillez renseigner ce champ. » (absent) ou un code d'option
+ * invalide (version précédente des conditions), mal traduit. Le message d'une case n'est donc
+ * montré qu'après une interaction (case décochée par la personne), jamais case cochée, et son
+ * texte est celui du thème, quel que soit le code renvoyé. Le bouton d'envoi reste inactif tant
+ * qu'un consentement requis manque : c'est lui qui bloque.
  */
-export function consentErrorVisible(state: { checked: boolean; touched: boolean; error?: string }): boolean {
-  return Boolean(state.error) && state.touched && !state.checked;
+export const CONSENT_REQUIRED_MESSAGE = 'Cochez cette case pour continuer.';
+
+export function consentErrorVisible(state: { checked: boolean; touched: boolean }): boolean {
+  return state.touched && !state.checked;
 }
