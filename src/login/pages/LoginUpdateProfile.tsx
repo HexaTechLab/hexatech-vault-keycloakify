@@ -3,8 +3,7 @@ import type { KcContext } from '../KcContext';
 import type { I18n } from '../i18n';
 import AuthCardPage from '../components/AuthCardPage';
 import FormField from '../components/FormField';
-import KcMessage from '../components/KcMessage';
-import { CONSENT_ATTRIBUTES, consentErrorVisible, consentGiven, consentValue, termsVersionLabel } from '../consent';
+import { CONSENT_ATTRIBUTES, CONSENT_REQUIRED_MESSAGE, consentErrorVisible, consentGiven, consentValue, termsVersionLabel } from '../consent';
 import { TermsConsentLabel } from '../components/TermsConsentLabel';
 
 interface LoginUpdateProfileProps {
@@ -56,12 +55,8 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
   const fieldError = (name: string) =>
     messagesPerField.existsError(name) ? messagesPerField.get(name) : undefined;
   // Erreurs de validation initiales de Keycloak sur les consentements : voir consentErrorVisible.
-  const adultError = consentErrorVisible({ checked: adult, touched: adultTouched, error: fieldError('age_confirmed') })
-    ? fieldError('age_confirmed')
-    : undefined;
-  const termsError = consentErrorVisible({ checked: terms, touched: termsTouched, error: fieldError('terms_accepted') })
-    ? fieldError('terms_accepted')
-    : undefined;
+  const adultError = consentErrorVisible({ checked: adult, touched: adultTouched });
+  const termsError = consentErrorVisible({ checked: terms, touched: termsTouched });
   const hasFieldError = Object.keys(attributes).some((name) => messagesPerField.existsError(name));
 
   return (
@@ -101,7 +96,7 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
                 <span className="auth-check-box"><IcoCheck /></span>
                 <span>Je certifie avoir <strong>au moins 18 ans</strong>.</span>
               </label>
-              {adultError && <KcMessage className="auth-field-error" html={adultError} />}
+              {adultError && <div className="auth-field-error" role="alert">{CONSENT_REQUIRED_MESSAGE}</div>}
             </>
           )}
 
@@ -122,7 +117,7 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
                 <span className="auth-check-box"><IcoCheck /></span>
                 <TermsConsentLabel termsUrl={termsUrl} privacyUrl={privacyUrl} termsVersion={termsVersion} />
               </label>
-              {termsError && <KcMessage className="auth-field-error" html={termsError} />}
+              {termsError && <div className="auth-field-error" role="alert">{CONSENT_REQUIRED_MESSAGE}</div>}
             </>
           )}
 
