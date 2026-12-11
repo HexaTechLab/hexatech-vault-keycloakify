@@ -47,6 +47,10 @@ const { useI18n, ofTypeI18n } = i18nBuilder
     logoutSuccessMessage: 'Vous avez été déconnecté avec succès.',
     backToApplication: 'Retour à l\'application',
 
+    // Mot de passe (20.4, recette 20.1) : le compte créé par l'opérateur choisit ici son premier
+    // mot de passe ; le message natif « Vous devez changer votre mot de passe. » ne convient pas.
+    updatePasswordMessage: 'Choisissez votre mot de passe pour continuer.',
+
     // Error page
     errorTitle: 'Une erreur est survenue',
     backToLogin: 'Retour à la connexion',
