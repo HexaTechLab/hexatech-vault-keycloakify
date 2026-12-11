@@ -6,6 +6,7 @@ import KcMessage, { alertClassName } from '../components/KcMessage';
 import SsoButtons from '../components/SsoButtons';
 import logoMark from '../../shared/assets/logo-mark.png';
 import { consentValue, termsVersionLabel } from '../consent';
+import { TermsConsentLabel } from '../components/TermsConsentLabel';
 
 interface RegisterProps {
   kcContext: KcContext & { pageId: 'register.ftl' };
@@ -224,17 +225,12 @@ export default function Register({ kcContext, i18n }: RegisterProps) {
                     onChange={e => setTerms(e.target.checked)}
                   />
                   <span className="auth-check-box"><IcoCheck /></span>
-                  <span>
-                    J'accepte les{' '}
-                    <a href={termsUrl} target="_blank" rel="noopener noreferrer" className="auth-link" tabIndex={-1}>
-                      Conditions générales
-                    </a>{' '}
-                    et la{' '}
-                    <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="auth-link" tabIndex={-1}>
-                      Politique de confidentialité
-                    </a>
-                    {termsVersion ? ` (version du ${termsVersion})` : ''}.
-                  </span>
+                  <TermsConsentLabel
+                    termsUrl={termsUrl}
+                    privacyUrl={privacyUrl}
+                    termsVersion={termsVersion}
+                    linkTabIndex={-1}
+                  />
                 </label>
 
                 {kcContext.messagesPerField.existsError('terms_accepted') && (

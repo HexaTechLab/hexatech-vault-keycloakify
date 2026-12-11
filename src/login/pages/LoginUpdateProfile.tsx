@@ -4,7 +4,8 @@ import type { I18n } from '../i18n';
 import AuthCardPage from '../components/AuthCardPage';
 import FormField from '../components/FormField';
 import KcMessage from '../components/KcMessage';
-import { CONSENT_ATTRIBUTES, consentGiven, consentValue, termsVersionLabel } from '../consent';
+import { CONSENT_ATTRIBUTES, consentErrorVisible, consentGiven, consentValue, termsVersionLabel } from '../consent';
+import { TermsConsentLabel } from '../components/TermsConsentLabel';
 
 interface LoginUpdateProfileProps {
   kcContext: KcContext & { pageId: 'login-update-profile.ftl' };
@@ -45,6 +46,8 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
   const [adult, setAdult] = useState(() => consentGiven(ageAttribute));
   const [terms, setTerms] = useState(() => consentGiven(termsAttribute));
   const [marketing, setMarketing] = useState(() => consentGiven(marketingAttribute));
+  const [adultTouched, setAdultTouched] = useState(false);
+  const [termsTouched, setTermsTouched] = useState(false);
   const canSubmit = (!termsAttribute || terms) && (!ageAttribute || adult);
 
   const textAttributes = Object.values(attributes).filter(
@@ -52,6 +55,13 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
   );
   const fieldError = (name: string) =>
     messagesPerField.existsError(name) ? messagesPerField.get(name) : undefined;
+  // Erreurs de validation initiales de Keycloak sur les consentements : voir consentErrorVisible.
+  const adultError = consentErrorVisible({ checked: adult, touched: adultTouched, error: fieldError('age_confirmed') })
+    ? fieldError('age_confirmed')
+    : undefined;
+  const termsError = consentErrorVisible({ checked: terms, touched: termsTouched, error: fieldError('terms_accepted') })
+    ? fieldError('terms_accepted')
+    : undefined;
   const hasFieldError = Object.keys(attributes).some((name) => messagesPerField.existsError(name));
 
   return (
@@ -83,14 +93,15 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
                   value={consentValue(ageAttribute)}
                   required
                   checked={adult}
-                  onChange={(e) => setAdult(e.target.checked)}
+                  onChange={(e) => {
+                    setAdult(e.target.checked);
+                    setAdultTouched(true);
+                  }}
                 />
                 <span className="auth-check-box"><IcoCheck /></span>
                 <span>Je certifie avoir <strong>au moins 18 ans</strong>.</span>
               </label>
-              {fieldError('age_confirmed') && (
-                <KcMessage className="auth-field-error" html={fieldError('age_confirmed') as string} />
-              )}
+              {adultError && <KcMessage className="auth-field-error" html={adultError} />}
             </>
           )}
 
@@ -103,24 +114,15 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
                   value={consentValue(termsAttribute)}
                   required
                   checked={terms}
-                  onChange={(e) => setTerms(e.target.checked)}
+                  onChange={(e) => {
+                    setTerms(e.target.checked);
+                    setTermsTouched(true);
+                  }}
                 />
                 <span className="auth-check-box"><IcoCheck /></span>
-                <span>
-                  J'accepte les{' '}
-                  <a href={termsUrl} target="_blank" rel="noopener noreferrer" className="auth-link">
-                    Conditions générales
-                  </a>{' '}
-                  et la{' '}
-                  <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="auth-link">
-                    Politique de confidentialité
-                  </a>
-                  {termsVersion ? ` (version du ${termsVersion})` : ''}.
-                </span>
+                <TermsConsentLabel termsUrl={termsUrl} privacyUrl={privacyUrl} termsVersion={termsVersion} />
               </label>
-              {fieldError('terms_accepted') && (
-                <KcMessage className="auth-field-error" html={fieldError('terms_accepted') as string} />
-              )}
+              {termsError && <KcMessage className="auth-field-error" html={termsError} />}
             </>
           )}
 
