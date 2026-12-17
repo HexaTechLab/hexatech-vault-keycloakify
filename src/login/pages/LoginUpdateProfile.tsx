@@ -4,7 +4,7 @@ import type { I18n } from '../i18n';
 import AuthCardPage from '../components/AuthCardPage';
 import FormField from '../components/FormField';
 import { CONSENT_ATTRIBUTES, CONSENT_REQUIRED_MESSAGE, consentErrorVisible, consentGiven, consentValue, termsVersionLabel } from '../consent';
-import { UsageMeasureConsent, prepareUsageConsentSubmission } from '../components/UsageMeasureConsent';
+import { UsageMeasureConsent, prepareUsageConsentSubmission, submittedGrant } from '../components/UsageMeasureConsent';
 import { TermsConsentLabel } from '../components/TermsConsentLabel';
 
 interface LoginUpdateProfileProps {
@@ -48,9 +48,12 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
   const [marketing, setMarketing] = useState(() => consentGiven(marketingAttribute));
   const [adultTouched, setAdultTouched] = useState(false);
   const [termsTouched, setTermsTouched] = useState(false);
+  // Redisplay after a validation error: the submitted terms look accepted, so the choice is kept
+  // visible (and ticked) when a grant was submitted a moment ago.
+  const keptGrant = submittedGrant(attributes.usage_measure_consent?.value);
   const showUsageChoice = kcContext.properties.USAGE_MEASURE_ENABLED === 'true'
     && !!attributes.usage_measure_consent && !attributes.usage_measure_consent.readOnly
-    && !!termsAttribute && !consentGiven(termsAttribute)
+    && !!termsAttribute && (!consentGiven(termsAttribute) || keptGrant)
     && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
   const canSubmit = (!termsAttribute || terms) && (!ageAttribute || adult);
 
@@ -129,7 +132,7 @@ export default function LoginUpdateProfile({ kcContext, i18n }: LoginUpdateProfi
             </>
           )}
 
-          {showUsageChoice && <UsageMeasureConsent />}
+          {showUsageChoice && <UsageMeasureConsent initiallyChecked={keptGrant} />}
 
           {marketingAttribute && (
             <label className="auth-check">

@@ -2,18 +2,53 @@ import { useState } from 'react';
 
 export const USAGE_MEASURE_TEXT_VERSION = '2026-12-11';
 
-/** Filled synchronously at submit, never on a checkbox click or while merely viewing the page. */
+const GRANT_RECEIPT = new RegExp(
+  `^v1\\|${USAGE_MEASURE_TEXT_VERSION}\\|[0-9a-f-]{36}\\|granted\\|(\\d{13})$`);
+
+/** UUID v4, also outside a secure context (Keycloak served over http in a local setup). */
+function receiptId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/**
+ * Keycloak redisplays the form with the submitted values after a validation error: a grant
+ * submitted a moment ago (same window as the Core, 10 minutes) is this person's choice, not an
+ * old attribute value, and must survive the redisplay.
+ */
+export function submittedGrant(value: string | undefined, now = Date.now()): boolean {
+  const match = value ? GRANT_RECEIPT.exec(value) : null;
+  if (!match) return false;
+  const at = Number(match[1]);
+  return at >= now - 600000 && at <= now + 60000;
+}
+
+/**
+ * Filled synchronously at submit, never on a checkbox click or while merely viewing the page.
+ * Only a ticked box sends a receipt (decision D4-1): an unticked box changes nothing, so accepting
+ * new terms never withdraws an agreement given in the settings, where refusal is made.
+ */
 export function prepareUsageConsentSubmission(form: HTMLFormElement, submitter: HTMLElement | null) {
   if (submitter?.getAttribute('name') === 'cancel-aia') return;
   const choice = form.querySelector<HTMLInputElement>('[data-usage-choice]');
   const receipt = form.querySelector<HTMLInputElement>('input[name="usage_measure_consent"]');
   if (!choice || !receipt) return;
-  receipt.value = `v1|${USAGE_MEASURE_TEXT_VERSION}|${crypto.randomUUID()}|${choice.checked ? 'granted' : 'refused'}|${Date.now()}`;
+  try {
+    receipt.value = choice.checked
+      ? `v1|${USAGE_MEASURE_TEXT_VERSION}|${receiptId()}|granted|${Date.now()}`
+      : '';
+  } catch {
+    receipt.value = ''; // No receipt rather than a malformed one; the terms submission continues.
+  }
 }
 
-/** Optional and initially unchecked, independent of any previous Keycloak attribute value. */
-export function UsageMeasureConsent() {
-  const [checked, setChecked] = useState(false);
+/** Optional and unchecked, except to restore a choice just submitted (see submittedGrant). */
+export function UsageMeasureConsent({ initiallyChecked = false }: { initiallyChecked?: boolean }) {
+  const [checked, setChecked] = useState(initiallyChecked);
   return (
     <>
       <label className="auth-check">
@@ -34,8 +69,9 @@ export function UsageMeasureConsent() {
         Choix valable 6 mois, retirable dans les paramètres.
         <details style={{ marginTop: 6 }}>
           <summary className="auth-link" style={{ cursor: 'pointer' }}>En savoir plus</summary>
-          <p>Les statistiques sont transmises à PostHog, hébergé dans l’Union européenne,
-            sous un identifiant pseudonyme. Refuser ne change rien au service.
+          <p>Les statistiques sont transmises à PostHog, hébergées à Francfort (Union européenne),
+            sous un identifiant pseudonyme. Un accès depuis les États-Unis ne peut être exclu.
+            Refuser ne change rien au service.
             La politique de confidentialité précise les données et leurs durées de conservation.</p>
         </details>
       </div>
