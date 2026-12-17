@@ -62,7 +62,19 @@ Après le premier déploiement, le thème doit être activé manuellement :
 1. Ouvrir `http://localhost:8080` → connexion admin
 2. Sélectionner le realm `hexatech-vault`
 3. **Realm settings → Themes → Login theme** → `hexatech-vault`
-4. **Save**
+4. **Email theme** → `hexatech-vault` pour appliquer aussi la charte aux e-mails
+5. **Save**
+
+Le choix du thème de connexion ne change pas automatiquement celui des e-mails.
+Le JAR inclut le thème email natif de `src/email/`, qui hérite des modèles et
+traductions Keycloak et remplace leur cadre HTML commun. Les versions texte
+restent celles de Keycloak. Vérifier après livraison un envoi de test SMTP,
+une vérification d'adresse et une réinitialisation de mot de passe.
+
+`src/email/html/template.ftl` est généré depuis le workspace HexatechLab par
+`scripts/sync-email-theme.py`, à partir de `docs/maquettes/emails/layout.html`.
+Le même script produit le cadre du service mail CryptArc ; ne pas modifier la
+sortie FreeMarker directement. La compilation de ce dépôt reste autonome.
 
 ---
 
