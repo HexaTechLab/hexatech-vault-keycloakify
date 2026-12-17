@@ -30,7 +30,7 @@ export function termsVersionLabel(version: string): string | null {
 }
 
 /** Attributs de consentement rendus en cases à cocher, jamais en champs texte. */
-export const CONSENT_ATTRIBUTES = ['age_confirmed', 'terms_accepted', 'marketing_consent'];
+export const CONSENT_ATTRIBUTES = ['age_confirmed', 'terms_accepted', 'marketing_consent', 'usage_measure_consent'];
 
 /**
  * Story 20.4 (reçu de la 20.1, recette du 2026-12-11) — à l'affichage de l'action « vérifier le

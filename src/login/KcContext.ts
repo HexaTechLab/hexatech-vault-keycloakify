@@ -5,6 +5,7 @@ import type { KcEnvName, ThemeName } from '../kc.gen';
 export type KcContextExtension = {
   themeName: ThemeName;
   properties: Record<KcEnvName, string> & {
+    USAGE_MEASURE_ENABLED?: string;
     termsUrl?: string;
     privacyUrl?: string;
   };
