@@ -12,7 +12,16 @@ THEME_DIR="$(dirname "$SCRIPT_DIR")"
 echo "========================================="
 echo "Build Docker Keycloak + Theme"
 echo "========================================="
+# Commit du thème inscrit dans l'image (org.opencontainers.image.revision) ; « -dirty » signale
+# des modifications non commitées, dont le contenu ne correspond à aucun commit.
+REVISION="$(git -C "${THEME_DIR}" rev-parse HEAD)"
+if [ -n "$(git -C "${THEME_DIR}" status --porcelain)" ]; then
+  REVISION="${REVISION}-dirty"
+  echo "⚠️  Modifications non commitées : révision ${REVISION}"
+fi
+
 echo "Image: ${REGISTRY}:${TAG}"
+echo "Révision du thème: ${REVISION}"
 echo ""
 
 # Build l'image
@@ -21,6 +30,8 @@ docker build \
   --tag "${REGISTRY}:${TAG}" \
   --tag "${REGISTRY}:latest" \
   --file "${THEME_DIR}/Dockerfile.keycloak" \
+  --build-arg "REVISION=${REVISION}" \
+  --build-arg "VERSION=${TAG}" \
   "${THEME_DIR}"
 
 echo ""
@@ -34,6 +45,10 @@ echo "📊 Taille: ${IMAGE_SIZE}"
 echo ""
 echo "🔍 Vérification du JAR dans l'image..."
 docker run --rm --entrypoint ls "${REGISTRY}:${TAG}" -lh /opt/keycloak/providers/ | grep hexatech
+
+# Vérifier les labels de traçabilité
+echo ""
+echo "🏷️  Révision inscrite : $(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "${REGISTRY}:${TAG}")"
 
 echo ""
 echo "========================================="
